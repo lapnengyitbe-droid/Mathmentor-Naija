@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#059669">
+    <meta name="description" content="AI-Powered Offline Lesson Plan Generator for Nigerian Primary Schools">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>MathMentor-NG - Offline Lesson Plan Generator</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dbeafe 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .header h1 {
+            color: #065f46;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #d1fae5;
+            color: #065f46;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #059669;
+        }
+        
+        button {
+            width: 100%;
+            background: #059669;
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover:not(:disabled) {
+            background: #047857;
+        }
+        
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .lesson-plan {
+            display: none;
+        }
+        
+        .lesson-plan.active {
+            display: block;
+        }
+        
+        .lesson-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .lesson-title h2 {
+            color: #1f2937;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .lesson-title p {
+            color: #6b7280;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-small {
+            width: auto;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn-blue {
+            background: #2563eb;
+        }
+        
+        .btn-blue:hover {
+            background: #1d4ed8;
+        }
+        
+        .btn-gray {
+            background: #4b5563;
+        }
+        
+        .btn-gray:hover {
+            background: #374151;
+        }
+        
+        .section {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .section h3 {
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+        
+        .objectives {
+            background: #d1fae5;
+        }
+        
+        .objectives h3 {
+            color: #065f46;
+        }
+        
+        .materials .tag {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            margin: 0.25rem;
+            font-size: 0.85rem;
+        }
+        
+        .intro {
+            border-left: 4px solid #fbbf24;
+            background: #fef3c7;
+        }
+        
+        .intro h3 {
+            color: #92400e;
+        }
+        
+        .concrete {
+            background: #fed7aa;
+        }
+        
+        .concrete h3 {
+            color: #9a3412;
+        }
+        
+        .representational {
+            background: #e9d5ff;
+        }
+        
+        .representational h3 {
+            color: #6b21a8;
+        }
+        
+        .abstract {
+            background: #c7d2fe;
+        }
+        
+        .abstract h3 {
+            color: #3730a3;
+        }
+        
+        .problem {
+            display: inline-block;
+            background: #a5b4fc;
+            color: #312e81;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            margin: 0.25rem;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+        
+        .assessment {
+            background: #fecaca;
+        }
+        
+        .assessment h3 {
+            color: #991b1b;
+        }
+        
+        .assignment {
+            background: #ccfbf1;
+        }
+        
+        .assignment h3 {
+            color: #115e59;
+        }
+        
+        ul, ol {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+            color: #374151;
+            line-height: 1.6;
+        }
+        
+        .install-prompt {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .install-prompt.show {
+            display: block;
+        }
+        
+        .install-prompt button {
+            background: white;
+            color: #2563eb;
+            margin-top: 0.5rem;
+            font-weight: 700;
+        }
+        
+        footer {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.85rem;
+            margin-top: 2rem;
+            padding: 1rem;
+        }
+        
+        @media (max-width: 640px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .action-buttons {
+                width: 100%;
+            }
+            
+            .btn-small {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="install-prompt" id="installPrompt">
+            <p style="font-weight: 700; margin-bottom: 0.5rem;">📱 Install MathMentor-NG</p>
+            <p style="font-size: 0.9rem;">Add this app to your home screen for offline access!</p>
+            <button onclick="installApp()">Install App Now</button>
+        </div>
+        
+        <div class="header">
+            <h1>📚 MathMentor-NG</h1>
+            <p>AI-Powered Offline Lesson Plan Generator for Nigerian Primary Schools</p>
+            <span class="badge">✓ Works Offline</span>
+        </div>
+        
+        <div class="card" id="formCard">
+            <h2 style="margin-bottom: 1rem; color: #1f2937;">Create Your Lesson Plan</h2>
+            
+            <div class="form-group">
+                <label>👥 Select Class</label>
+                <select id="classSelect" onchange="updateTopics()">
+                    <option value="">Choose a class...</option>
+                    <option value="Primary 1">Primary 1</option>
+                    <option value="Primary 2">Primary 2</option>
+                    <option value="Primary 3">Primary 3</option>
+                    <option value="Primary 4">Primary 4</option>
+                    <option value="Primary 5">Primary 5</option>
+                    <option value="Primary 6">Primary 6</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="topicGroup" style="display:none;">
+                <label>📖 Select Topic</label>
+                <select id="topicSelect">
+                    <option value="">Choose a topic...</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="durationGroup" style="display:none;">
+                <label>⏰ Lesson Duration</label>
+                <select id="durationSelect">
+                    <option value="">Choose duration...</option>
+                    <option value="30 minutes">30 minutes</option>
+                    <option value="40 minutes">40 minutes</option>
+                    <option value="60 minutes">60 minutes</option>
+                </select>
+            </div>
+            
+            <button id="generateBtn" onclick="generateLesson()" disabled>Generate Lesson Plan</button>
+        </div>
+        
+        <div class="card lesson-plan" id="lessonPlan">
+            <div class="lesson-header">
+                <div class="lesson-title">
+                    <h2 id="lessonTitle"></h2>
+                    <p id="lessonDuration"></p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-small btn-blue" onclick="downloadLesson()">⬇ Download</button>
+                    <button class="btn-small btn-gray" onclick="resetForm()">🔄 New Plan</button>
+                </div>
+            </div>
+            
+            <div id="lessonContent"></div>
+        </div>
+        
+        <footer>
+            <p><strong>MathMentor-NG</strong> • Empowering Nigerian Teachers</p>
+            <p style="margin-top: 0.5rem;">Works Completely Offline • Created for Primary School Teachers</p>
+        </footer>
+    </div>
+
+    <script>
+        const topics = {
+            'Primary 1': ['Counting 1-20', 'Addition (1-10)', 'Subtraction (1-10)', 'Shapes', 'Measurement (Length)'],
+            'Primary 2': ['Counting 1-100', 'Addition (1-20)', 'Subtraction (1-20)', 'Multiplication Intro', 'Money (Naira)'],
+            'Primary 3': ['Multiplication Tables', 'Division Basics', 'Fractions (Halves/Quarters)', 'Time', 'Money Calculations'],
+            'Primary 4': ['Multiplication (2-digit)', 'Division (Long)', 'Fractions (Mixed)', 'Measurement (Weight)', 'Geometry'],
+            'Primary 5': ['Decimals', 'Percentages', 'Area and Perimeter', 'Volume', 'Word Problems'],
+            'Primary 6': ['Ratios', 'Proportions', 'Algebra Basics', 'Statistics', 'Advanced Word Problems']
+        };
+
+        const culturalExamples = {
+            'Counting': ['garri cups', 'kolanuts', 'groundnuts', 'okro pieces', 'chin-chin'],
+            'Addition': ['mama-put customers', 'sachets of pure water', 'oranges in basket', 'yams in market'],
+            'Subtraction': ['change from ₦100', 'students present vs absent', 'plates of jollof sold'],
+            'Multiplication': ['bundles of firewood', 'dozens of eggs', 'bags of rice', 'bunches of plantain'],
+            'Division': ['sharing akara', 'dividing farmland', 'splitting kola', 'sharing suya'],
+            'Fractions': ['cutting watermelon', 'sharing cassava', 'dividing palm oil', 'portioning eba'],
+            'Money': ['market shopping', 'transport fare', 'recharge card', 'buying textbooks'],
+            'Measurement': ['bucket of water', 'measuring fabric', 'farm plot size', 'journey distance'],
+            'Time': ['church service', 'school assembly', 'cooking time', 'traveling to farm'],
+            'Shapes': ['compound gate', 'window frame', 'mat pattern', 'traditional artwork'],
+            'Decimals': ['measuring height', 'weighing produce', 'calculating bills', 'mixing ratios'],
+            'Percentages': ['exam scores', 'discount at shop', 'harvest yield', 'attendance rate'],
+            'Area': ['classroom floor', 'farmland', 'compound size', 'garden plot'],
+            'Ratios': ['mixing garri and water', 'cement and sand', 'palm oil recipe', 'class gender ratio'],
+            'Volume': ['water tank', 'oil container', 'grain storage', 'cooking pot'],
+            'Algebra': ['unknown prices', 'age problems', 'distance traveled', 'sharing equally'],
+            'Statistics': ['class test results', 'crop yields', 'rainfall data', 'market prices']
+        };
+
+        const materials = {
+            'Counting': ['bottle caps', 'pebbles', 'seeds', 'sticks'],
+            'Addition': ['bottle caps', 'seeds', 'chalk', 'sticks'],
+            'Subtraction': ['bottle caps', 'stones', 'chalk', 'paper'],
+            'Multiplication': ['beans', 'bottle caps', 'sticks', 'chalk'],
+            'Division': ['bottle caps', 'seeds', 'paper strips', 'chalk'],
+            'Fractions': ['paper circles', 'cardboard strips', 'chalk', 'strings'],
+            'Money': ['play money', 'bottle caps', 'paper notes', 'chalk'],
+            'Measurement': ['rope', 'ruler', 'bucket', 'stick'],
+            'Time': ['cardboard clock', 'chalk', 'paper plates'],
+            'Shapes': ['cardboard', 'sticks', 'strings', 'chalk'],
+            'default': ['chalk', 'paper', 'bottle caps', 'sticks']
+        };
+
+        let deferredPrompt;
+        let currentLesson = null;
+
+        // PWA Install Handler
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').classList.add('show');
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('installPrompt').classList.remove('show');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        function updateTopics() {
+            const classSelect = document.getElementById('classSelect');
+            const topicSelect = document.getElementById('topicSelect');
+            const topicGroup = document.getElementById('topicGroup');
+            const selectedClass = classSelect.value;
+            
+            if (selectedClass) {
+                topicSelect.innerHTML = '<option value="">Choose a topic...</option>';
+                topics[selectedClass].forEach(topic => {
+                    const option = document.createElement('option');
+                    option.value = topic;
+                    option.textContent = topic;
+                    topicSelect.appendChild(option);
+                });
+                topicGroup.style.display = 'block';
+                topicSelect.onchange = showDuration;
+            } else {
+                topicGroup.style.display = 'none';
+                document.getElementById('durationGroup').style.display = 'none';
+            }
+            checkForm();
+        }
+
+        function showDuration() {
+            const topicSelect = document.getElementById('topicSelect');
+            if (topicSelect.value) {
+                document.getElementById('durationGroup').style.display = 'block';
+                document.getElementById('durationSelect').onchange = checkForm;
+            }
+            checkForm();
+        }
+
+        function checkForm() {
+            const classVal = document.getElementById('classSelect').value;
+            const topicVal = document.getElementById('topicSelect').value;
+            const durationVal = document.getElementById('durationSelect').value;
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = !(classVal && topicVal && durationVal);
+        }
+
+        function getTopicCategory(topic) {
+            const topicLower = topic.toLowerCase();
+            for (const key in culturalExamples) {
+                if (topicLower.includes(key.toLowerCase())) return key;
+            }
+            return 'default';
+        }
+
+        function generateLesson() {
+            const classVal = document.getElementById('classSelect').value;
+            const topicVal = document.getElementById('topicSelect').value;
+            const durationVal = document.getElementById('durationSelect').value;
+            
+            const category = getTopicCategory(topicVal);
+            const examples = culturalExamples[category] || culturalExamples['Counting'];
+            const mats = materials[category] || materials['default'];
+            
+            currentLesson = {
+                class: classVal,
+                topic: topicVal,
+                duration: durationVal,
+                objectives: generateObjectives(topicVal),
+                materials: mats,
+                introduction: generateIntroduction(topicVal, examples),
+                concrete: generateConcrete(topicVal, examples, mats),
+                representational: generateRepresentational(topicVal, examples),
+                abstract: generateAbstract(topicVal),
+                assessment: generateAssessment(topicVal, examples),
+                assignment: generateAssignment(topicVal, examples)
+            };
+            
+            displayLesson();
+        }
+
+        function generateObjectives(topic) {
+            return [
+                `By the end of the lesson, pupils will be able to understand the concept of ${topic.toLowerCase()}`,
+                `Pupils will demonstrate ${topic.toLowerCase()} using concrete materials from their environment`,
+                `Pupils will solve at least 3 problems related to ${topic.toLowerCase()} independently`
+            ];
+        }
+
+        function generateIntroduction(topic, examples) {
+            const example = examples[0];
+            return {
+                description: `Ask pupils: "Who has helped their mother count ${example} at home?" Invite 2-3 pupils to share their experiences. Connect their stories to today's lesson on ${topic}.`,
+                song: '"One, two, counting is fun! Three, four, let\'s learn more!" (Clap along)'
+            };
+        }
+
+        function generateConcrete(topic, examples, mats) {
+            return {
+                material: mats[0],
+                activity: `Give each group of 4-5 pupils a handful of ${mats[0]}. Guide them to solve problems using ${examples[0]} as the context. Walk around, observe, and ask pupils to explain their thinking.`,
+                duration: '10-15 minutes'
+            };
+        }
+
+        function generateRepresentational(topic, examples) {
+            return {
+                activity: `Pupils draw pictures to represent the ${topic.toLowerCase()} problems. Instead of using actual objects, they now draw the ${examples[0]} on paper or slate.`,
+                example: `Draw 5 ${examples[0]}, then draw 3 more. Circle the total.`,
+                duration: '10 minutes'
+            };
+        }
+
+        function generateAbstract(topic) {
+            let problems = ['Problem 1: __', 'Problem 2: __', 'Problem 3: __'];
+            const topicLower = topic.toLowerCase();
+            
+            if (topicLower.includes('addition')) {
+                problems = ['5 + 3 = __', '7 + 4 = __', '6 + 5 = __'];
+            } else if (topicLower.includes('subtraction')) {
+                problems = ['8 - 3 = __', '10 - 4 = __', '9 - 5 = __'];
+            } else if (topicLower.includes('multiplication')) {
+                problems = ['3 × 2 = __', '4 × 3 = __', '5 × 2 = __'];
+            } else if (topicLower.includes('division')) {
+                problems = ['6 ÷ 2 = __', '8 ÷ 4 = __', '10 ÷ 5 = __'];
+            } else if (topicLower.includes('fraction')) {
+                problems = ['1/2 of 6 = __', '1/4 of 8 = __', '1/2 + 1/4 = __'];
+            }
+            
+            return {
+                activity: 'Now remove the pictures. Work with numbers and symbols only. Write problems on the board for pupils to solve in their exercise books.',
+                problems: problems,
+                duration: '10-15 minutes'
+            };
+        }
+
+        function generateAssessment(topic, examples) {
+            return [
+                `Use ${examples[1]} to explain ${topic.toLowerCase()} to your partner`,
+                `Solve this problem using ${examples[2]} from your environment`,
+                `Create your own ${topic.toLowerCase()} problem using things from your home`
+            ];
+        }
+
+        function generateAssignment(topic, examples) {
+            return `At home, find 3 examples of ${topic.toLowerCase()} in your daily life. It could be with ${examples[0]}, ${examples[1]}, or anything else you use at home. Draw or write about each example in your exercise book.`;
+        }
+
+        function displayLesson() {
+            document.getElementById('formCard').style.display = 'none';
+            document.getElementById('lessonPlan').classList.add('active');
+            
+            document.getElementById('lessonTitle').textContent = `${currentLesson.topic} - ${currentLesson.class}`;
+            document.getElementById('lessonDuration').textContent = `Duration: ${currentLesson.duration}`;
+            
+            const content = `
+                <div class="section objectives">
+                    <h3>Learning Objectives</h3>
+                    <ul>
+                        ${currentLesson.objectives.map(obj => `<li>${obj}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="section materials">
+                    <h3>Materials Needed</h3>
+                    ${currentLesson.materials.map(mat => `<span class="tag">${mat}</span>`).join('')}
+                </div>
+                
+                <div class="section intro">
+                    <h3>Introduction (5 minutes)</h3>
+                    <p>${currentLesson.introduction.description}</p>
+                    <p style="margin-top:0.5rem;font-style:italic;">Song: ${currentLesson.introduction.song}</p>
+                </div>
+                
+                <div class="section concrete">
+                    <h3>Concrete Stage (${currentLesson.concrete.duration})</h3>
+                    <p><strong>Materials:</strong> ${currentLesson.concrete.material}</p>
+                    <p style="margin-top:0.5rem;">${currentLesson.concrete.activity}</p>
+                </div>
+                
+                <div class="section representational">
+                    <h3>Representational Stage (${currentLesson.representational.duration})</h3>
+                    <p>${currentLesson.representational.activity}</p>
+                    <p style="margin-top:0.5rem;font-style:italic;">Example: ${currentLesson.representational.example}</p>
+                </div>
+                
+                <div class="section abstract">
+                    <h3>Abstract Stage (${currentLesson.abstract.duration})</h3>
+                    <p>${currentLesson.abstract.activity}</p>
+                    <div style="margin-top:0.5rem;">
+                        ${currentLesson.abstract.problems.map(p => `<span class="problem">${p}</span>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="section assessment">
+                    <h3>Assessment Questions</h3>
+                    <ol>
+                        ${currentLesson.assessment.map(q => `<li>${q}</li>`).join('')}
+                    </ol>
+                </div>
+                
+                <div class="section assignment">
+                    <h3>Home Assignment</h3>
+                    <p>${currentLesson.assignment}</p>
+                </div>
+            `;
+            
+            document.getElementById('lessonContent').innerHTML = content;
+        }
+
+        function downloadLesson() {
+            const content = `
+MATHMENTOR-NG LESSON PLAN
+========================
+
+Subject: Mathematics
+Class: ${currentLesson.class}
+Topic: ${currentLesson.topic}
+Duration: ${currentLesson.duration}
+
+LEARNING OBJECTIVES:
+${currentLesson.objectives.map((obj, i) => `${i + 1}. ${obj}`).join('\n')}
+
+MATERIALS NEEDED:
+${currentLesson.materials.join(', ')}
+
+INTRODUCTION (5 minutes):
+${currentLesson.introduction.description}
+Song: ${currentLesson.introduction.song}
+
+CONCRETE STAGE (${currentLesson.concrete.duration}):
+Materials: ${currentLesson.concrete.material}
+${currentLesson.concrete.activity}
+
+REPRESENTATIONAL STAGE (${currentLesson.representational.duration}):
+${currentLesson.representational.activity}
+Example: ${currentLesson.representational.example}
+
+ABSTRACT STAGE (${currentLesson.abstract.duration}):
+${currentLesson.abstract.activity}
+Problems: ${currentLesson.abstract.problems.join(', ')}
+
+ASSESSMENT:
+${currentLesson.assessment.map((q, i) => `${i + 1}. ${q}`).join('\n')}
+
+ASSIGNMENT:
+${currentLesson.assignment}
+
+---
+Generated by MathMentor-NG
+Empowering Nigerian Teachers
+            `;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MathMentor_${currentLesson.class}_${currentLesson.topic}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetForm() {
+            document.getElementById('formCard').style.display = 'block';
+            document.getElementById('lessonPlan').classList.remove('active');
+            document.getElementById('classSelect').value = '';
+            document.getElementById('topicSelect').value = '';
+            document.getElementById('durationSelect').value = '';
+            document.getElementById('topicGroup').style.display = 'none';
+            document.getElementById('durationGroup').style.display = 'none';
+            checkForm();
+            currentLesson = null;
+        }
+
+        // Register Service Worker for offline functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {
+                    console.log('Service worker registration optional');
+                });
+            });
+        }
+    </script>
+</body>
+</html>
